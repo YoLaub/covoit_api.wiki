@@ -1,3 +1,7 @@
+**Schéma**
+
+<img width="2157" height="1096" alt="MCD" src="https://github.com/user-attachments/assets/34fb9e30-f3d1-459c-a284-46cfb317b1d1" />
+
 **Script Postgre**
 
 ````
@@ -120,4 +124,4 @@ CREATE TABLE IF NOT EXISTS user_notification(
 
 
 ````
-<img width="2157" height="1096" alt="MCD" src="https://github.com/user-attachments/assets/34fb9e30-f3d1-459c-a284-46cfb317b1d1" />
+
