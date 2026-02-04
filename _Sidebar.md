@@ -4,7 +4,7 @@
 * \[\[📐 Guide architecture|Guide \]\]
 
 # **Conception**
-# *UML*
+## **UML**
 * \[\[📐MCD|MCD\]\]
 
 # **Ressources**
