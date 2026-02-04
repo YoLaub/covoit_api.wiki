@@ -1,7 +1,7 @@
 # **Menu**
 
 * \[\[🏠 Accueil|Home\]\]  
-* \[\[📐 Guide architecture|Guide \]\]
+* \[\[📐 Architecture|Architecture\]\]
 
 # **Conception**
 ## **UML**
