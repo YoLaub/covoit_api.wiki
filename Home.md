@@ -59,13 +59,13 @@ La base de données PostgreSQL comprend les tables principales suivantes  :
 
 ## Technologies utilisées
 
-- **Backend** : Symfony / Spring
-- **Base de données** : MySQL / PostgreSQL
+- **Backend** : Spring
+- **Base de données** : PostgreSQL
 - **API externe** : Brevo (envoi d'emails)
-- **Tests** : Symfony Test Pack / Spring Boot Test
-- **CI/CD** : GitLab / GitHub
+- **Tests** :  Spring Boot Test
+- **CI/CD** : GitLab
 - **Qualité de code** : SonarQube
-- **Déploiement** : O2Switch (Symfony) / WAR (Spring)
+- **Déploiement** :  WAR (Spring)
 
 
 ## Gestion de projet
