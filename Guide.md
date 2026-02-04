@@ -1,4 +1,4 @@
-# 🚗 Application Mobile de Covoiturage - Wiki du Projet
+# Application Mobile de Covoiturage - Wiki du Projet
 
 ## Présentation du projet
 
