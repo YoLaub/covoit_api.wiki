@@ -28,6 +28,7 @@ La base de données PostgreSQL comprend les tables principales suivantes  :
 - **route** : trajets proposés avec coordonnées géographiques
 - **vehicule** : informations sur les véhicules des conducteurs
 - **user_route** : relation entre utilisateurs et trajets (conducteur/passager)
+- **route_location** : relation entre les routes et les locations
 - **notification** : système de notifications
 - **brand** et **model** : marques et modèles de véhicules
 
