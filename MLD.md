@@ -4,97 +4,94 @@
 
 ````mermaid
 erDiagram
-    icon {
-        SERIAL Id_icon PK
-        VARCHAR label UK
+    ICON {
+        int Id_icon PK
+        varchar label
+    }
+    BRAND {
+        int Id_brand PK
+        varchar label
+    }
+    MODEL {
+        int Id_model PK
+        varchar label
+        int Id_brand FK
+    }
+    NOTIFICATION {
+        int Id_notification PK
+        text contain
+        varchar type
+    }
+    ROLE_USER {
+        int Id_role PK
+        varchar label
+    }
+    LOCATION {
+        int Id_location PK
+        varchar label_address
+        varchar city
+        varchar postcode
+        decimal latitude
+        decimal longitude
+    }
+    USER_PROFIL {
+        int Id_User PK
+        varchar pseudo
+        varchar email
+        varchar password
+        varchar token
+        int Id_role FK
+    }
+    ROUTE {
+        int Id_route PK
+        byte place
+        date date_
+        time hour_
+        int distance
+        int Id_icon FK
+    }
+    VEHICULE {
+        int Id_vehicule PK
+        byte place
+        int Id_model FK
+        int Id_User FK
+    }
+    HISTORICAL {
+        int Id_historical PK
+        text comment
+        datetime created_at
+        int Id_route FK
+    }
+    USER_ROUTE {
+        int Id_User PK, FK
+        int Id_route PK, FK
+        varchar role_in_route
+        varchar status
+    }
+    USER_NOTIFICATION {
+        int Id_User PK, FK
+        int Id_notification PK, FK
+        datetime created_at
+        logical is_read
+    }
+    ROUTE_LOCATION {
+        int Id_route PK, FK
+        int Id_location PK, FK
+        varchar type PK
     }
 
-    brand {
-        SERIAL Id_brand PK
-        VARCHAR label UK
-    }
-
-    model {
-        SERIAL Id_model PK
-        VARCHAR label
-        INT Id_brand FK
-    }
-
-    notification {
-        SERIAL Id_notification PK
-        TEXT contain UK
-        VARCHAR type
-    }
-
-    role_user {
-        SERIAL Id_role PK
-        VARCHAR label UK
-    }
-
-    user_profil {
-        SERIAL Id_User PK
-        VARCHAR pseudo UK
-        VARCHAR email UK
-        VARCHAR password
-        VARCHAR token UK
-        VARCHAR reset_password_token UK
-        DATE reset_password_expires_at
-        TIMESTAMP last_login_at
-        INT Id_role FK
-    }
-
-    route {
-        SERIAL Id_route PK
-        SMALLINT place
-        DATE date_
-        TIME hour_
-        INT distance
-        DECIMAL start_longitude
-        DECIMAL start_latitude
-        DECIMAL end_longitude
-        DECIMAL end_latitude
-        INT Id_icon FK
-    }
-
-    vehicule {
-        SERIAL Id_vehicule PK
-        SMALLINT place
-        TEXT additional_info
-        INT Id_model FK
-        INT Id_User FK
-    }
-
-    historical {
-        SERIAL Id_historical PK
-        TEXT comment
-        TIMESTAMP created_at
-        INT Id_route FK
-    }
-
-    user_route {
-        INT Id_User PK, FK
-        INT Id_route PK, FK
-        VARCHAR role_in_route
-        VARCHAR status
-    }
-
-    user_notification {
-        INT Id_User PK, FK
-        INT Id_notification PK, FK
-        TIMESTAMP created_at
-        BOOLEAN is_read
-    }
-
-    brand ||--o{ model : "contient"
-    model ||--o{ vehicule : "identifie"
-    user_profil ||--o{ vehicule : "possède"
-    role_user ||--o{ user_profil : "définit"
-    icon ||--o{ route : "illustre"
-    route ||--o{ historical : "possède"
-    user_profil ||--o{ user_route : "participe"
-    route ||--o{ user_route : "inclut"
-    user_profil ||--o{ user_notification : "reçoit"
-    notification ||--o{ user_notification : "est_envoyée"
+    BRAND ||--o{ MODEL : "possède"
+    MODEL ||--o{ VEHICULE : "identifie"
+    USER_PROFIL ||--o{ VEHICULE : "détient"
+    ROLE_USER ||--o{ USER_PROFIL : "définit"
+    ICON ||--o{ ROUTE : "illustre"
+    ROUTE ||--o{ HISTORICAL : "consigne"
+    USER_PROFIL ||--o{ USER_ROUTE : "est_lié"
+    ROUTE ||--o{ USER_ROUTE : "concerne"
+    USER_PROFIL ||--o{ USER_NOTIFICATION : "reçoit"
+    NOTIFICATION ||--o{ USER_NOTIFICATION : "est_envoyée"
+    ROUTE ||--o{ ROUTE_LOCATION : "passe_par"
+    LOCATION ||--o{ ROUTE_LOCATION : "est_située"
 
 ````
 
