@@ -1,127 +1,102 @@
-**Schéma**
+#**Schéma**
 
-<img width="2157" height="1096" alt="MCD" src="https://github.com/user-attachments/assets/34fb9e30-f3d1-459c-a284-46cfb317b1d1" />
 
-**Script Postgre**
 
-````
--- Création de la base de données
-CREATE DATABASE IF NOT EXISTS covoiturage;
+````mermaid
+erDiagram
+    icon {
+        SERIAL Id_icon PK
+        VARCHAR label UK
+    }
 
--- Se connecter à la base de données (à exécuter manuellement ou via \c covoiturage)
-\c covoiturage;
+    brand {
+        SERIAL Id_brand PK
+        VARCHAR label UK
+    }
 
--- Création des tables avec IF NOT EXISTS
-CREATE TABLE IF NOT EXISTS icon(
-   Id_icon SERIAL,
-   label VARCHAR(50) NOT NULL,
-   PRIMARY KEY(Id_icon),
-   UNIQUE(label)
-);
+    model {
+        SERIAL Id_model PK
+        VARCHAR label
+        INT Id_brand FK
+    }
 
-CREATE TABLE IF NOT EXISTS brand(
-   Id_brand SERIAL,
-   label VARCHAR(50) NOT NULL,
-   PRIMARY KEY(Id_brand),
-   UNIQUE(label)
-);
+    notification {
+        SERIAL Id_notification PK
+        TEXT contain UK
+        VARCHAR type
+    }
 
-CREATE TABLE IF NOT EXISTS model(
-   Id_model SERIAL,
-   label VARCHAR(255) NOT NULL,
-   Id_brand INT NOT NULL,
-   PRIMARY KEY(Id_model),
-   FOREIGN KEY(Id_brand) REFERENCES brand(Id_brand) ON DELETE CASCADE
-);
+    role_user {
+        SERIAL Id_role PK
+        VARCHAR label UK
+    }
 
-CREATE TABLE IF NOT EXISTS notification(
-   Id_notification SERIAL,
-   contain TEXT NOT NULL,
-   type VARCHAR(255) NOT NULL,
-   PRIMARY KEY(Id_notification),
-   UNIQUE(contain)
-);
+    user_profil {
+        SERIAL Id_User PK
+        VARCHAR pseudo UK
+        VARCHAR email UK
+        VARCHAR password
+        VARCHAR token UK
+        VARCHAR reset_password_token UK
+        DATE reset_password_expires_at
+        TIMESTAMP last_login_at
+        INT Id_role FK
+    }
 
-CREATE TABLE IF NOT EXISTS role_user(
-   Id_role SERIAL,
-   label VARCHAR(50) NOT NULL,
-   PRIMARY KEY(Id_role),
-   UNIQUE(label)
-);
+    route {
+        SERIAL Id_route PK
+        SMALLINT place
+        DATE date_
+        TIME hour_
+        INT distance
+        DECIMAL start_longitude
+        DECIMAL start_latitude
+        DECIMAL end_longitude
+        DECIMAL end_latitude
+        INT Id_icon FK
+    }
 
-CREATE TABLE IF NOT EXISTS user_profil(
-   Id_User SERIAL,
-   pseudo VARCHAR(255) NOT NULL,
-   email VARCHAR(255) NOT NULL,
-   password VARCHAR(255) NOT NULL,
-   token VARCHAR(255),
-   reset_password_token VARCHAR(255),
-   reset_password_expires_at DATE,
-   last_login_at TIMESTAMP,
-   Id_role INT NOT NULL,
-   PRIMARY KEY(Id_User),
-   UNIQUE(pseudo),
-   UNIQUE(email),
-   UNIQUE(token),
-   UNIQUE(reset_password_token),
-   FOREIGN KEY(Id_role) REFERENCES role_user(Id_role) ON DELETE RESTRICT
-);
+    vehicule {
+        SERIAL Id_vehicule PK
+        SMALLINT place
+        TEXT additional_info
+        INT Id_model FK
+        INT Id_User FK
+    }
 
-CREATE TABLE IF NOT EXISTS route(
-   Id_route SERIAL,
-   place SMALLINT NOT NULL CHECK(place > 0),
-   date_ DATE NOT NULL,
-   hour_ TIME NOT NULL,
-   distance INT NOT NULL CHECK(distance >= 0),
-   start_longitude DECIMAL(11,8) NOT NULL,
-   start_latitude DECIMAL(10,8) NOT NULL,
-   end_longitude DECIMAL(11,8) NOT NULL,
-   end_latitude DECIMAL(10,8) NOT NULL,
-   Id_icon INT NOT NULL,
-   PRIMARY KEY(Id_route),
-   FOREIGN KEY(Id_icon) REFERENCES icon(Id_icon) ON DELETE RESTRICT
-);
+    historical {
+        SERIAL Id_historical PK
+        TEXT comment
+        TIMESTAMP created_at
+        INT Id_route FK
+    }
 
-CREATE TABLE IF NOT EXISTS vehicule(
-   Id_vehicule SERIAL,
-   place SMALLINT NOT NULL CHECK(place > 0),
-   additional_info TEXT,
-   Id_model INT NOT NULL,
-   Id_User INT NOT NULL,
-   PRIMARY KEY(Id_vehicule),
-   FOREIGN KEY(Id_model) REFERENCES model(Id_model) ON DELETE RESTRICT,
-   FOREIGN KEY(Id_User) REFERENCES user_profil(Id_User) ON DELETE CASCADE
-);
+    user_route {
+        INT Id_User PK, FK
+        INT Id_route PK, FK
+        VARCHAR role_in_route
+        VARCHAR status
+    }
 
-CREATE TABLE IF NOT EXISTS historical(
-   Id_historical SERIAL,
-   comment TEXT,
-   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-   Id_route INT NOT NULL,
-   PRIMARY KEY(Id_historical),
-   FOREIGN KEY(Id_route) REFERENCES route(Id_route) ON DELETE CASCADE
-);
+    user_notification {
+        INT Id_User PK, FK
+        INT Id_notification PK, FK
+        TIMESTAMP created_at
+        BOOLEAN is_read
+    }
 
-CREATE TABLE IF NOT EXISTS user_route(
-   Id_User INT,
-   Id_route INT,
-   role_in_route VARCHAR(50),
-   status VARCHAR(50) NOT NULL,
-   PRIMARY KEY(Id_User, Id_route),
-   FOREIGN KEY(Id_User) REFERENCES user_profil(Id_User) ON DELETE CASCADE,
-   FOREIGN KEY(Id_route) REFERENCES route(Id_route) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS user_notification(
-   Id_User INT,
-   Id_notification INT,
-   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-   is_read BOOLEAN DEFAULT FALSE,
-   PRIMARY KEY(Id_User, Id_notification),
-   FOREIGN KEY(Id_User) REFERENCES user_profil(Id_User) ON DELETE CASCADE,
-   FOREIGN KEY(Id_notification) REFERENCES notification(Id_notification) ON DELETE CASCADE
-);
-
+    brand ||--o{ model : "contient"
+    model ||--o{ vehicule : "identifie"
+    user_profil ||--o{ vehicule : "possède"
+    role_user ||--o{ user_profil : "définit"
+    icon ||--o{ route : "illustre"
+    route ||--o{ historical : "possède"
+    user_profil ||--o{ user_route : "participe"
+    route ||--o{ user_route : "inclut"
+    user_profil ||--o{ user_notification : "reçoit"
+    notification ||--o{ user_notification : "est_envoyée"
 
 ````
+
+
 
