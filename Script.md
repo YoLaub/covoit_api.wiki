@@ -25,14 +25,6 @@ CREATE TABLE IF NOT EXISTS model(
    FOREIGN KEY(Id_brand) REFERENCES brand(Id_brand) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS notification(
-   Id_notification SERIAL,
-   contain TEXT NOT NULL,
-   type VARCHAR(255) NOT NULL,
-   PRIMARY KEY(Id_notification),
-   UNIQUE(contain)
-);
-
 CREATE TABLE IF NOT EXISTS role_user(
    Id_role SERIAL,
    label VARCHAR(50) NOT NULL,
@@ -50,6 +42,13 @@ CREATE TABLE IF NOT EXISTS location(
    PRIMARY KEY(Id_location)
 );
 
+CREATE TABLE IF NOT EXISTS type_notif(
+   Id_type_notif SERIAL,
+   label VARCHAR(255) NOT NULL,
+   PRIMARY KEY(Id_type_notif),
+   UNIQUE(label)
+);
+
 CREATE TABLE IF NOT EXISTS user_profil(
    Id_User SERIAL,
    pseudo VARCHAR(255) NOT NULL,
@@ -59,6 +58,7 @@ CREATE TABLE IF NOT EXISTS user_profil(
    reset_password_token VARCHAR(255),
    reset_password_expires_at DATE,
    last_login_at TIMESTAMP,
+   etat BOOLEAN NOT NULL DEFAULT TRUE,
    Id_role INT NOT NULL,
    PRIMARY KEY(Id_User),
    UNIQUE(pseudo),
@@ -99,6 +99,15 @@ CREATE TABLE IF NOT EXISTS historical(
    FOREIGN KEY(Id_route) REFERENCES route(Id_route) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS notification(
+   Id_notification SERIAL,
+   contain TEXT NOT NULL,
+   Id_type_notif INT,
+   PRIMARY KEY(Id_notification),
+   UNIQUE(contain),
+   FOREIGN KEY(Id_type_notif) REFERENCES type_notif(Id_type_notif) ON DELETE SET NULL
+);
+
 CREATE TABLE IF NOT EXISTS user_route(
    Id_User INT,
    Id_route INT,
@@ -131,11 +140,12 @@ CREATE TABLE IF NOT EXISTS route_location(
 -- Index pour améliorer les performances
 CREATE INDEX IF NOT EXISTS idx_user_email ON user_profil(email);
 CREATE INDEX IF NOT EXISTS idx_user_token ON user_profil(token);
+CREATE INDEX IF NOT EXISTS idx_user_etat ON user_profil(etat);
 CREATE INDEX IF NOT EXISTS idx_route_date ON route(date_);
 CREATE INDEX IF NOT EXISTS idx_location_coords ON location(latitude, longitude);
 CREATE INDEX IF NOT EXISTS idx_user_route_status ON user_route(status);
 CREATE INDEX IF NOT EXISTS idx_user_notification_read ON user_notification(is_read);
-
+CREATE INDEX IF NOT EXISTS idx_notification_type ON notification(Id_type_notif);
 
 
 ````
