@@ -5,9 +5,9 @@
 
 # **Conception**
 ## **UML**
-* \[\[📐MCD|MCD\]\]
-* \[\[📐MLD|MLD\]\]
-* \[\[Script|Script\]\]
+* \[\[MCD|MCD\]\]
+* \[\[MLD|MLD\]\]
+* \[\[Script postgreSQL|Script\]\]
 
 # **Ressources**
 
