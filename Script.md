@@ -1,13 +1,8 @@
 #**Script Postgre**
 
 ````
--- Création de la base de données
-CREATE DATABASE IF NOT EXISTS covoiturage;
-
--- Se connecter à la base de données (à exécuter manuellement ou via \c covoiturage)
-\c covoiturage;
-
 -- Création des tables avec IF NOT EXISTS
+
 CREATE TABLE IF NOT EXISTS icon(
    Id_icon SERIAL,
    label VARCHAR(50) NOT NULL,
@@ -45,6 +40,16 @@ CREATE TABLE IF NOT EXISTS role_user(
    UNIQUE(label)
 );
 
+CREATE TABLE IF NOT EXISTS location(
+   Id_location SERIAL,
+   label_address VARCHAR(255) NOT NULL,
+   city VARCHAR(100) NOT NULL,
+   postcode VARCHAR(10) NOT NULL,
+   latitude DECIMAL(10,8) NOT NULL CHECK(latitude BETWEEN -90 AND 90),
+   longitude DECIMAL(11,8) NOT NULL CHECK(longitude BETWEEN -180 AND 180),
+   PRIMARY KEY(Id_location)
+);
+
 CREATE TABLE IF NOT EXISTS user_profil(
    Id_User SERIAL,
    pseudo VARCHAR(255) NOT NULL,
@@ -69,10 +74,6 @@ CREATE TABLE IF NOT EXISTS route(
    date_ DATE NOT NULL,
    hour_ TIME NOT NULL,
    distance INT NOT NULL CHECK(distance >= 0),
-   start_longitude DECIMAL(11,8) NOT NULL,
-   start_latitude DECIMAL(10,8) NOT NULL,
-   end_longitude DECIMAL(11,8) NOT NULL,
-   end_latitude DECIMAL(10,8) NOT NULL,
    Id_icon INT NOT NULL,
    PRIMARY KEY(Id_route),
    FOREIGN KEY(Id_icon) REFERENCES icon(Id_icon) ON DELETE RESTRICT
@@ -117,6 +118,24 @@ CREATE TABLE IF NOT EXISTS user_notification(
    FOREIGN KEY(Id_User) REFERENCES user_profil(Id_User) ON DELETE CASCADE,
    FOREIGN KEY(Id_notification) REFERENCES notification(Id_notification) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS route_location(
+   Id_route INT,
+   Id_location INT,
+   type VARCHAR(50) NOT NULL CHECK(type IN ('start', 'end', 'waypoint')),
+   PRIMARY KEY(Id_route, Id_location),
+   FOREIGN KEY(Id_route) REFERENCES route(Id_route) ON DELETE CASCADE,
+   FOREIGN KEY(Id_location) REFERENCES location(Id_location) ON DELETE RESTRICT
+);
+
+-- Index pour améliorer les performances
+CREATE INDEX IF NOT EXISTS idx_user_email ON user_profil(email);
+CREATE INDEX IF NOT EXISTS idx_user_token ON user_profil(token);
+CREATE INDEX IF NOT EXISTS idx_route_date ON route(date_);
+CREATE INDEX IF NOT EXISTS idx_location_coords ON location(latitude, longitude);
+CREATE INDEX IF NOT EXISTS idx_user_route_status ON user_route(status);
+CREATE INDEX IF NOT EXISTS idx_user_notification_read ON user_notification(is_read);
+
 
 
 ````
