@@ -1,0 +1,544 @@
+# **Entités principales**
+
+```mermaid
+
+classDiagram
+    class User {
+        -Long id
+        -String pseudo
+        -String email
+        -String password
+        -String token
+        -String resetPasswordToken
+        -LocalDate resetPasswordExpiresAt
+        -LocalDateTime lastLoginAt
+        -Boolean etat
+        -Role role
+        -Set~Vehicle~ vehicles
+        -Set~UserRoute~ userRoutes
+        -Set~UserNotification~ userNotifications
+        +getAvailableRoutes()
+        +getReservations()
+        +isDriver()
+    }
+
+    class Role {
+        -Long id
+        -String label
+        -Set~User~ users
+        +hasPermission(String)
+    }
+
+    class Route {
+        -Long id
+        -Short place
+        -LocalDate date
+        -LocalTime hour
+        -Integer distance
+        -Icon icon
+        -Set~UserRoute~ userRoutes
+        -Set~RouteLocation~ routeLocations
+        -Set~Historical~ historicals
+        +getAvailablePlaces()
+        +getDriver()
+        +getPassengers()
+        +isFullyBooked()
+    }
+
+    class Location {
+        -Long id
+        -String labelAddress
+        -String city
+        -String postcode
+        -BigDecimal latitude
+        -BigDecimal longitude
+        -Set~RouteLocation~ routeLocations
+        +getCoordinates()
+        +getFullAddress()
+    }
+
+    class Vehicle {
+        -Long id
+        -Short place
+        -String additionalInfo
+        -Model model
+        -User user
+        +getFullDescription()
+        +getBrandName()
+    }
+
+    class Brand {
+        -Long id
+        -String label
+        -Set~Model~ models
+    }
+
+    class Model {
+        -Long id
+        -String label
+        -Brand brand
+        -Set~Vehicle~ vehicles
+        +getFullName()
+    }
+
+    class Icon {
+        -Long id
+        -String label
+        -Set~Route~ routes
+    }
+
+    class Notification {
+        -Long id
+        -String contain
+        -TypeNotification typeNotification
+        -Set~UserNotification~ userNotifications
+    }
+
+    class TypeNotification {
+        -Long id
+        -String label
+        -Set~Notification~ notifications
+    }
+
+    class Historical {
+        -Long id
+        -String comment
+        -LocalDateTime createdAt
+        -Route route
+    }
+
+    User "1" --> "1" Role : has
+    User "1" --> "*" Vehicle : owns
+    User "1" --> "*" UserRoute : participates
+    User "1" --> "*" UserNotification : receives
+    
+    Route "1" --> "1" Icon : has
+    Route "1" --> "*" UserRoute : contains
+    Route "1" --> "*" RouteLocation : has
+    Route "1" --> "*" Historical : tracks
+    
+    Vehicle "*" --> "1" Model : has
+    Model "*" --> "1" Brand : belongs to
+    
+    Location "1" --> "*" RouteLocation : referenced in
+    
+    Notification "*" --> "1" TypeNotification : has type
+    Notification "1" --> "*" UserNotification : sent to
+
+```
+
+# **DTOs Request**
+
+```mermaid
+
+classDiagram
+    class LoginRequest {
+        -String email
+        -String password
+        +validate()
+    }
+
+    class RegisterRequest {
+        -String pseudo
+        -String email
+        -String password
+        -String confirmPassword
+        +validate()
+        +passwordsMatch()
+    }
+
+    class CreateRouteRequest {
+        -String villeDépart
+        -String villeArrivée
+        -LocalDate date
+        -LocalTime hour
+        -Integer distance
+        -Short places
+        -Long iconId
+        +validate()
+    }
+
+    class UpdateUserRequest {
+        -String pseudo
+        -String email
+        -String telephone
+        -String adresse
+        -Long brandId
+        -String modele
+        -Short places
+        +validate()
+    }
+
+    class SearchRouteRequest {
+        -String villeDépart
+        -String villeArrivée
+        -LocalDateTime dateTime
+        +validate()
+    }
+
+    class ReservationRequest {
+        -Long userId
+        -Long routeId
+        +validate()
+    }
+
+    class CreateVehicleRequest {
+        -String modele
+        -Short place
+        -Long brandId
+        -String immatriculation
+        +validate()
+    }
+```
+
+# ** DTOs Response**
+
+````mermaid
+
+classDiagram
+    class AuthResponse {
+        -String token
+        -Long userId
+        -String pseudo
+        -String email
+        -String role
+    }
+
+    class RouteResponse {
+        -Long id
+        -String villeDépart
+        -String villeArrivée
+        -LocalDate date
+        -LocalTime hour
+        -Integer distance
+        -Short placesDisponibles
+        -String conducteurNom
+        -String iconLabel
+    }
+
+    class RouteDetailResponse {
+        -Long id
+        -String villeDépart
+        -String villeArrivée
+        -LocalDate date
+        -LocalTime hour
+        -Integer distance
+        -Short placesDisponibles
+        -DriverResponse conducteur
+        -List~PassengerResponse~ passagers
+        -VehicleResponse vehicule
+    }
+
+    class UserResponse {
+        -Long id
+        -String pseudo
+        -String email
+        -String telephone
+        -String adresse
+        -Boolean hasVehicle
+        -VehicleResponse vehicle
+    }
+
+    class ReservationResponse {
+        -Long id
+        -RouteResponse route
+        -String status
+        -LocalDateTime reservedAt
+    }
+
+    class ApiResponse~T~ {
+        -Boolean success
+        -String message
+        -T data
+        -LocalDateTime timestamp
+    }
+
+    class DriverResponse {
+        -Long id
+        -String nom
+        -String prenom
+        -String telephone
+        -String email
+    }
+
+    class PassengerResponse {
+        -Long id
+        -String nom
+        -String prenom
+        -String telephone
+        -String email
+    }
+
+    class VehicleResponse {
+        -Long id
+        -String marque
+        -String modele
+        -Short places
+        -String immatriculation
+    }
+
+    RouteDetailResponse --> DriverResponse : contains
+    RouteDetailResponse --> PassengerResponse : contains
+    RouteDetailResponse --> VehicleResponse : contains
+    UserResponse --> VehicleResponse : contains
+    ReservationResponse --> RouteResponse : contains
+
+```
+# **Services (Interfaces et Implémentations)**
+
+```mermaid
+
+classDiagram
+    class IAuthService {
+        <<interface>>
+        +login(LoginRequest) AuthResponse
+        +register(RegisterRequest) AuthResponse
+        +validateToken(String) boolean
+    }
+
+    class IUserService {
+        <<interface>>
+        +getUserById(Long) UserResponse
+        +updateUser(Long, UpdateUserRequest) UserResponse
+        +deleteUser(Long) void
+        +getAllUsers() List~UserResponse~
+    }
+
+    class IRouteService {
+        <<interface>>
+        +createRoute(CreateRouteRequest) RouteResponse
+        +getRouteById(Long) RouteDetailResponse
+        +searchRoutes(SearchRouteRequest) List~RouteResponse~
+        +deleteRoute(Long) void
+        +getAllRoutes() List~RouteResponse~
+        +getRoutesByDriver(Long) List~RouteResponse~
+    }
+
+    class IReservationService {
+        <<interface>>
+        +createReservation(ReservationRequest) ReservationResponse
+        +cancelReservation(Long) void
+        +getReservationsByUser(Long) List~ReservationResponse~
+        +getPassengersByRoute(Long) List~PassengerResponse~
+    }
+
+    class IVehicleService {
+        <<interface>>
+        +createVehicle(CreateVehicleRequest) VehicleResponse
+        +updateVehicle(Long, CreateVehicleRequest) VehicleResponse
+        +deleteVehicle(Long) void
+        +getVehiclesByUser(Long) List~VehicleResponse~
+    }
+
+    class IEmailService {
+        <<interface>>
+        +sendReservationConfirmation(User, Route) void
+        +sendCancellationNotification(User, Route) void
+        +sendEmailToDriver(User, Route, String) void
+        +sendEmailToPassengers(Route, String) void
+    }
+
+    class INotificationService {
+        <<interface>>
+        +createNotification(User, String, TypeNotification) void
+        +getUnreadNotifications(Long) List~Notification~
+        +markAsRead(Long, Long) void
+    }
+
+    class AuthServiceImpl {
+        -UserRepository userRepository
+        -JwtTokenProvider tokenProvider
+        -PasswordEncoder passwordEncoder
+        +login(LoginRequest) AuthResponse
+        +register(RegisterRequest) AuthResponse
+        +validateToken(String) boolean
+    }
+
+    class RouteServiceImpl {
+        -RouteRepository routeRepository
+        -RouteMapper routeMapper
+        -IReservationService reservationService
+        -INotificationService notificationService
+        +createRoute(CreateRouteRequest) RouteResponse
+        +searchRoutes(SearchRouteRequest) List~RouteResponse~
+    }
+
+    class ReservationServiceImpl {
+        -UserRouteRepository userRouteRepository
+        -RouteRepository routeRepository
+        -IEmailService emailService
+        -INotificationService notificationService
+        +createReservation(ReservationRequest) ReservationResponse
+        +cancelReservation(Long) void
+    }
+
+    class EmailServiceImpl {
+        -RestTemplate restTemplate
+        -String brevoApiKey
+        -String brevoApiUrl
+        +sendReservationConfirmation(User, Route) void
+        +sendEmailToDriver(User, Route, String) void
+    }
+
+    IAuthService <|.. AuthServiceImpl : implements
+    IUserService <|.. UserServiceImpl : implements
+    IRouteService <|.. RouteServiceImpl : implements
+    IReservationService <|.. ReservationServiceImpl : implements
+    IVehicleService <|.. VehicleServiceImpl : implements
+    IEmailService <|.. EmailServiceImpl : implements
+    INotificationService <|.. NotificationServiceImpl : implements
+````
+
+# **Controllers **
+
+```mermaid
+
+classDiagram
+    class AuthController {
+        -IAuthService authService
+        +login(LoginRequest) ResponseEntity~ApiResponse~
+        +register(RegisterRequest) ResponseEntity~ApiResponse~
+    }
+
+    class UserController {
+        -IUserService userService
+        +getUser(Long) ResponseEntity~UserResponse~
+        +updateUser(Long, UpdateUserRequest) ResponseEntity~UserResponse~
+        +deleteUser(Long) ResponseEntity~Void~
+        +getAllUsers() ResponseEntity~List~UserResponse~~
+    }
+
+    class RouteController {
+        -IRouteService routeService
+        +createRoute(CreateRouteRequest) ResponseEntity~RouteResponse~
+        +getRoute(Long) ResponseEntity~RouteDetailResponse~
+        +searchRoutes(SearchRouteRequest) ResponseEntity~List~RouteResponse~~
+        +deleteRoute(Long) ResponseEntity~Void~
+        +getAllRoutes() ResponseEntity~List~RouteResponse~~
+    }
+
+    class ReservationController {
+        -IReservationService reservationService
+        +createReservation(ReservationRequest) ResponseEntity~ReservationResponse~
+        +cancelReservation(Long) ResponseEntity~Void~
+        +getUserReservations(Long) ResponseEntity~List~ReservationResponse~~
+        +getRoutePassengers(Long) ResponseEntity~List~PassengerResponse~~
+    }
+
+    class VehicleController {
+        -IVehicleService vehicleService
+        +createVehicle(CreateVehicleRequest) ResponseEntity~VehicleResponse~
+        +updateVehicle(Long, CreateVehicleRequest) ResponseEntity~VehicleResponse~
+        +deleteVehicle(Long) ResponseEntity~Void~
+    }
+
+    AuthController --> IAuthService : uses
+    UserController --> IUserService : uses
+    RouteController --> IRouteService : uses
+    ReservationController --> IReservationService : uses
+    VehicleController --> IVehicleService : uses
+
+````
+
+# **Design Patterns**
+
+ ````mermaid
+
+classDiagram
+    class NotificationStrategy {
+        <<interface>>
+        +send(User, String) void
+    }
+
+    class EmailNotificationStrategy {
+        -IEmailService emailService
+        +send(User, String) void
+    }
+
+    class InAppNotificationStrategy {
+        -INotificationService notificationService
+        +send(User, String) void
+    }
+
+    class NotificationFactory {
+        +createNotification(TypeNotification, String) Notification
+    }
+
+    class ReservationObserver {
+        <<interface>>
+        +onReservationCreated(UserRoute) void
+        +onReservationCancelled(UserRoute) void
+    }
+
+    class EmailNotificationObserver {
+        -IEmailService emailService
+        +onReservationCreated(UserRoute) void
+        +onReservationCancelled(UserRoute) void
+    }
+
+    class HistoricalObserver {
+        -HistoricalRepository historicalRepository
+        +onReservationCreated(UserRoute) void
+        +onReservationCancelled(UserRoute) void
+    }
+
+    class ReservationSubject {
+        -List~ReservationObserver~ observers
+        +attach(ReservationObserver) void
+        +detach(ReservationObserver) void
+        +notifyReservationCreated(UserRoute) void
+        +notifyReservationCancelled(UserRoute) void
+    }
+
+    NotificationStrategy <|.. EmailNotificationStrategy : implements
+    NotificationStrategy <|.. InAppNotificationStrategy : implements
+    
+    ReservationObserver <|.. EmailNotificationObserver : implements
+    ReservationObserver <|.. HistoricalObserver : implements
+    
+    ReservationSubject --> ReservationObserver : notifies
+
+````
+
+# **Security**
+
+````mermaid
+
+classDiagram
+    class JwtTokenProvider {
+        -String jwtSecret
+        -Long jwtExpiration
+        +generateToken(User) String
+        +getUserIdFromToken(String) Long
+        +validateToken(String) boolean
+    }
+
+    class JwtAuthenticationFilter {
+        -JwtTokenProvider tokenProvider
+        -CustomUserDetailsService userDetailsService
+        +doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain) void
+    }
+
+    class CustomUserDetailsService {
+        -UserRepository userRepository
+        +loadUserByUsername(String) UserDetails
+        +loadUserById(Long) UserDetails
+    }
+
+    class SecurityConfig {
+        -JwtAuthenticationFilter jwtAuthFilter
+        -CustomUserDetailsService userDetailsService
+        +securityFilterChain(HttpSecurity) SecurityFilterChain
+        +passwordEncoder() PasswordEncoder
+    }
+
+    class JwtAuthenticationEntryPoint {
+        +commence(HttpServletRequest, HttpServletResponse, AuthenticationException) void
+    }
+
+    SecurityConfig --> JwtAuthenticationFilter : configures
+    SecurityConfig --> CustomUserDetailsService : uses
+    JwtAuthenticationFilter --> JwtTokenProvider : uses
+    JwtAuthenticationFilter --> CustomUserDetailsService : uses
+````
+
