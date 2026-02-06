@@ -7,8 +7,13 @@
 ## **UML**
 * \[\[MCD|MCD\]\]
 * \[\[MLD|MLD\]\]
-* \[\[Script postgreSQL|Script\]\]
+* \[\[Diagramme d'activité|Diagramme d'activité\]\]
+* \[\[Diagramme de classe|Diagramme de classe\]\]
+
 
 # **Ressources**
-
 * \[\[📐API|API\]\]
+
+# **Base de donné**
+
+* \[\[Script postgreSQL|Script\]\]
