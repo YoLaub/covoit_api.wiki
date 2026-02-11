@@ -77,7 +77,6 @@ CREATE TABLE IF NOT EXISTS user_profil(
    FOREIGN KEY(Id_account) REFERENCES user_account(Id_account) ON DELETE CASCADE
 );
 
--- CORRIGÉ : Référence user_profil(Id_profil)
 CREATE TABLE IF NOT EXISTS vehicule(
    Id_vehicule SERIAL,
    seats SMALLINT NOT NULL CHECK(seats > 0),
@@ -91,7 +90,7 @@ CREATE TABLE IF NOT EXISTS vehicule(
    FOREIGN KEY(Id_profil) REFERENCES user_profil(Id_profil) ON DELETE CASCADE
 );
 
--- CORRIGÉ : Référence user_profil(Id_profil)
+
 CREATE TABLE IF NOT EXISTS route(
    Id_route SERIAL,
    kms INT NOT NULL CHECK(kms >= 0),
@@ -122,7 +121,6 @@ CREATE TABLE IF NOT EXISTS notification(
    FOREIGN KEY(Id_type_notif) REFERENCES type_notif(Id_type_notif) ON DELETE SET NULL
 );
 
--- CORRIGÉ : Référence user_profil(Id_profil)
 CREATE TABLE IF NOT EXISTS user_route(
    Id_profil INT,
    Id_route INT,
@@ -134,7 +132,6 @@ CREATE TABLE IF NOT EXISTS user_route(
    FOREIGN KEY(Id_route) REFERENCES route(Id_route) ON DELETE CASCADE
 );
 
--- user_notification reste sur user_account (notifications d'authentification)
 CREATE TABLE IF NOT EXISTS user_notification(
    Id_user_notification SERIAL, 
    Id_account INT NOT NULL,
