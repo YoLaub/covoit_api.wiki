@@ -6,13 +6,16 @@ classDiagram
     class User {
         -Long id
         -String pseudo
+        -String firstname
+        -String lastname
+        -String phone
         -String email
         -String password
         -String token
         -String resetPasswordToken
         -LocalDate resetPasswordExpiresAt
         -LocalDateTime lastLoginAt
-        -Boolean etat
+        -String status
         -Role role
         -Set~Vehicle~ vehicles
         -Set~UserRoute~ userRoutes
@@ -20,6 +23,7 @@ classDiagram
         +getAvailableRoutes()
         +getReservations()
         +isDriver()
+        +isActive()
     }
 
     class Role {
@@ -31,25 +35,28 @@ classDiagram
 
     class Route {
         -Long id
-        -Short place
-        -LocalDate date
-        -LocalTime hour
-        -Integer distance
+        -Integer kms
+        -Short availableSeats
+        -LocalDateTime tripDatetime
+        -User driver
         -Icon icon
         -Set~UserRoute~ userRoutes
         -Set~RouteLocation~ routeLocations
         -Set~Historical~ historicals
-        +getAvailablePlaces()
+        +getAvailableSeats()
         +getDriver()
         +getPassengers()
         +isFullyBooked()
+        +getStartingLocation()
+        +getArrivalLocation()
     }
 
     class Location {
         -Long id
-        -String labelAddress
-        -String city
-        -String postcode
+        -String streetNumber
+        -String streetName
+        -String postalCode
+        -String cityName
         -BigDecimal latitude
         -BigDecimal longitude
         -Set~RouteLocation~ routeLocations
@@ -59,7 +66,8 @@ classDiagram
 
     class Vehicle {
         -Long id
-        -Short place
+        -Short seats
+        -String carregistration
         -String additionalInfo
         -Model model
         -User user
@@ -107,12 +115,39 @@ classDiagram
         -Route route
     }
 
+    class UserRoute {
+        -User user
+        -Route route
+        -String roleInRoute
+        -String status
+        -LocalDateTime createdAt
+        +isPassenger()
+        +isConfirmed()
+    }
+
+    class RouteLocation {
+        -Route route
+        -Location location
+        -String type
+        +isStarting()
+        +isArrival()
+    }
+
+    class UserNotification {
+        -User user
+        -Notification notification
+        -LocalDateTime createdAt
+        -Boolean isRead
+        +markAsRead()
+    }
+
     User "1" --> "1" Role : has
     User "1" --> "*" Vehicle : owns
     User "1" --> "*" UserRoute : participates
     User "1" --> "*" UserNotification : receives
     
-    Route "1" --> "1" Icon : has
+    Route "1" --> "1" User : driven by
+    Route "1" --> "0..1" Icon : has
     Route "1" --> "*" UserRoute : contains
     Route "1" --> "*" RouteLocation : has
     Route "1" --> "*" Historical : tracks
@@ -122,8 +157,18 @@ classDiagram
     
     Location "1" --> "*" RouteLocation : referenced in
     
-    Notification "*" --> "1" TypeNotification : has type
+    Notification "*" --> "0..1" TypeNotification : has type
     Notification "1" --> "*" UserNotification : sent to
+    
+    UserRoute "*" --> "1" User : links
+    UserRoute "*" --> "1" Route : links
+    
+    RouteLocation "*" --> "1" Route : belongs to
+    RouteLocation "*" --> "1" Location : references
+    
+    UserNotification "*" --> "1" User : belongs to
+    UserNotification "*" --> "1" Notification : references
+
 
 ```
 
@@ -139,7 +184,6 @@ classDiagram
     }
 
     class RegisterRequest {
-        -String pseudo
         -String email
         -String password
         -String confirmPassword
@@ -148,93 +192,106 @@ classDiagram
     }
 
     class CreateRouteRequest {
-        -String villeDépart
-        -String villeArrivée
-        -LocalDate date
-        -LocalTime hour
-        -Integer distance
-        -Short places
-        -Long iconId
+        -Integer kms
+        -Long personId
+        -LocalDateTime tripDatetime
+        -Short availableSeats
+        -AddressRequest startingAddress
+        -AddressRequest arrivalAddress
+        +validate()
+    }
+
+    class AddressRequest {
+        -String streetNumber
+        -String streetName
+        -String postalCode
+        -String cityName
         +validate()
     }
 
     class UpdateUserRequest {
-        -String pseudo
-        -String email
-        -String telephone
-        -String adresse
-        -Long brandId
-        -String modele
-        -Short places
+        -String firstname
+        -String lastname
+        -String phone
+        -String status
+        +validate()
+    }
+
+    class CreatePersonRequest {
+        -String firstname
+        -String lastname
+        -String phone
         +validate()
     }
 
     class SearchRouteRequest {
-        -String villeDépart
-        -String villeArrivée
-        -LocalDateTime dateTime
+        -String startingCity
+        -String arrivalCity
+        -LocalDate tripDate
         +validate()
     }
 
     class ReservationRequest {
-        -Long userId
-        -Long routeId
+        -Long personId
         +validate()
     }
 
     class CreateVehicleRequest {
-        -String modele
-        -Short place
-        -Long brandId
-        -String immatriculation
+        -String model
+        -Short seats
+        -String brand
+        -String carregistration
         +validate()
     }
+
+    CreateRouteRequest --> AddressRequest : uses
+
+
 ```
 
 # ** DTOs Response**
 
-````mermaid
+```mermaid
 
+ 
 classDiagram
     class AuthResponse {
         -String token
         -Long userId
-        -String pseudo
         -String email
         -String role
     }
 
     class RouteResponse {
         -Long id
-        -String villeDépart
-        -String villeArrivée
-        -LocalDate date
-        -LocalTime hour
-        -Integer distance
-        -Short placesDisponibles
-        -String conducteurNom
+        -LocationResponse startingAddress
+        -LocationResponse arrivalAddress
+        -LocalDateTime tripDatetime
+        -Integer kms
+        -Short availableSeats
+        -String driverName
         -String iconLabel
     }
 
     class RouteDetailResponse {
         -Long id
-        -String villeDépart
-        -String villeArrivée
-        -LocalDate date
-        -LocalTime hour
-        -Integer distance
-        -Short placesDisponibles
-        -DriverResponse conducteur
-        -List~PassengerResponse~ passagers
-        -VehicleResponse vehicule
+        -LocationResponse startingAddress
+        -LocationResponse arrivalAddress
+        -LocalDateTime tripDatetime
+        -Integer kms
+        -Short availableSeats
+        -DriverResponse driver
+        -List~PassengerResponse~ passengers
+        -VehicleResponse vehicle
     }
 
     class UserResponse {
         -Long id
-        -String pseudo
+        -String firstname
+        -String lastname
         -String email
-        -String telephone
-        -String adresse
+        -String phone
+        -String status
         -Boolean hasVehicle
         -VehicleResponse vehicle
     }
@@ -243,7 +300,8 @@ classDiagram
         -Long id
         -RouteResponse route
         -String status
-        -LocalDateTime reservedAt
+        -String roleInRoute
+        -LocalDateTime createdAt
     }
 
     class ApiResponse~T~ {
@@ -255,33 +313,46 @@ classDiagram
 
     class DriverResponse {
         -Long id
-        -String nom
-        -String prenom
-        -String telephone
+        -String firstname
+        -String lastname
+        -String phone
         -String email
     }
 
     class PassengerResponse {
         -Long id
-        -String nom
-        -String prenom
-        -String telephone
+        -String firstname
+        -String lastname
+        -String phone
         -String email
     }
 
     class VehicleResponse {
         -Long id
-        -String marque
-        -String modele
-        -Short places
-        -String immatriculation
+        -String brand
+        -String model
+        -Short seats
+        -String carregistration
+    }
+
+    class LocationResponse {
+        -Long id
+        -String streetNumber
+        -String streetName
+        -String postalCode
+        -String cityName
+        -BigDecimal latitude
+        -BigDecimal longitude
     }
 
     RouteDetailResponse --> DriverResponse : contains
     RouteDetailResponse --> PassengerResponse : contains
     RouteDetailResponse --> VehicleResponse : contains
+    RouteDetailResponse --> LocationResponse : contains
+    RouteResponse --> LocationResponse : contains
     UserResponse --> VehicleResponse : contains
     ReservationResponse --> RouteResponse : contains
+
 
 ```
 # **Services (Interfaces et Implémentations)**
