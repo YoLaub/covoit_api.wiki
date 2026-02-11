@@ -204,9 +204,22 @@ classDiagram
         +passwordsMatch()
     }
 
+    class CreateProfilRequest {
+        -String firstname
+        -String lastname
+        -String phone
+        +validate()
+    }
+
+    class UpdateProfilRequest {
+        -String firstname
+        -String lastname
+        -String phone
+        +validate()
+    }
+
     class CreateRouteRequest {
         -Integer kms
-        -Long personId
         -LocalDateTime tripDatetime
         -Short availableSeats
         -AddressRequest startingAddress
@@ -222,21 +235,6 @@ classDiagram
         +validate()
     }
 
-    class UpdateUserRequest {
-        -String firstname
-        -String lastname
-        -String phone
-        -String status
-        +validate()
-    }
-
-    class CreatePersonRequest {
-        -String firstname
-        -String lastname
-        -String phone
-        +validate()
-    }
-
     class SearchRouteRequest {
         -String startingCity
         -String arrivalCity
@@ -245,7 +243,6 @@ classDiagram
     }
 
     class ReservationRequest {
-        -Long personId
         +validate()
     }
 
@@ -257,7 +254,13 @@ classDiagram
         +validate()
     }
 
+    class UpdateAccountStatusRequest {
+        -String status
+        +validate()
+    }
+
     CreateRouteRequest --> AddressRequest : uses
+
 
 
 ```
@@ -270,9 +273,37 @@ classDiagram
 classDiagram
     class AuthResponse {
         -String token
-        -Long userId
+        -Long accountId
         -String email
         -String role
+        -Boolean hasCompletedProfile
+    }
+
+    class UserProfilResponse {
+        -Long profilId
+        -Long accountId
+        -String firstname
+        -String lastname
+        -String phone
+        -String status
+        -Boolean hasVehicle
+        -VehicleResponse vehicle
+    }
+
+    class DriverResponse {
+        -Long profilId
+        -String firstname
+        -String lastname
+        -String phone
+        -String email
+    }
+
+    class PassengerResponse {
+        -Long profilId
+        -String firstname
+        -String lastname
+        -String phone
+        -String email
     }
 
     class RouteResponse {
@@ -298,17 +329,6 @@ classDiagram
         -VehicleResponse vehicle
     }
 
-    class UserResponse {
-        -Long id
-        -String firstname
-        -String lastname
-        -String email
-        -String phone
-        -String status
-        -Boolean hasVehicle
-        -VehicleResponse vehicle
-    }
-
     class ReservationResponse {
         -Long id
         -RouteResponse route
@@ -322,22 +342,6 @@ classDiagram
         -String message
         -T data
         -LocalDateTime timestamp
-    }
-
-    class DriverResponse {
-        -Long id
-        -String firstname
-        -String lastname
-        -String phone
-        -String email
-    }
-
-    class PassengerResponse {
-        -Long id
-        -String firstname
-        -String lastname
-        -String phone
-        -String email
     }
 
     class VehicleResponse {
@@ -363,7 +367,7 @@ classDiagram
     RouteDetailResponse --> VehicleResponse : contains
     RouteDetailResponse --> LocationResponse : contains
     RouteResponse --> LocationResponse : contains
-    UserResponse --> VehicleResponse : contains
+    UserProfilResponse --> VehicleResponse : contains
     ReservationResponse --> RouteResponse : contains
 
 
@@ -480,16 +484,19 @@ classDiagram
 classDiagram
     class AuthController {
         -IAuthService authService
-        +login(LoginRequest) ResponseEntity~ApiResponse~
-        +register(RegisterRequest) ResponseEntity~ApiResponse~
+        +login(LoginRequest) ResponseEntity~AuthResponse~
+        +register(RegisterRequest) ResponseEntity~AuthResponse~
+        +refreshToken() ResponseEntity~AuthResponse~
     }
 
-    class UserController {
-        -IUserService userService
-        +getUser(Long) ResponseEntity~UserResponse~
-        +updateUser(Long, UpdateUserRequest) ResponseEntity~UserResponse~
-        +deleteUser(Long) ResponseEntity~Void~
-        +getAllUsers() ResponseEntity~List~UserResponse~~
+    class ProfilController {
+        -IProfilService profilService
+        +createProfil(CreateProfilRequest) ResponseEntity~UserProfilResponse~
+        +getProfil(Long) ResponseEntity~UserProfilResponse~
+        +updateProfil(Long, UpdateProfilRequest) ResponseEntity~UserProfilResponse~
+        +updateStatus(Long, UpdateAccountStatusRequest) ResponseEntity~Void~
+        +getProfilTripsDriver(Long) ResponseEntity~List~RouteResponse~~
+        +getProfilTripsPassenger(Long) ResponseEntity~List~RouteResponse~~
     }
 
     class RouteController {
@@ -497,30 +504,32 @@ classDiagram
         +createRoute(CreateRouteRequest) ResponseEntity~RouteResponse~
         +getRoute(Long) ResponseEntity~RouteDetailResponse~
         +searchRoutes(SearchRouteRequest) ResponseEntity~List~RouteResponse~~
+        +updateRoute(Long, CreateRouteRequest) ResponseEntity~RouteResponse~
         +deleteRoute(Long) ResponseEntity~Void~
         +getAllRoutes() ResponseEntity~List~RouteResponse~~
     }
 
     class ReservationController {
         -IReservationService reservationService
-        +createReservation(ReservationRequest) ResponseEntity~ReservationResponse~
+        +createReservation(Long routeId, ReservationRequest) ResponseEntity~ReservationResponse~
         +cancelReservation(Long) ResponseEntity~Void~
-        +getUserReservations(Long) ResponseEntity~List~ReservationResponse~~
         +getRoutePassengers(Long) ResponseEntity~List~PassengerResponse~~
     }
 
     class VehicleController {
         -IVehicleService vehicleService
         +createVehicle(CreateVehicleRequest) ResponseEntity~VehicleResponse~
+        +getVehicle(Long) ResponseEntity~VehicleResponse~
         +updateVehicle(Long, CreateVehicleRequest) ResponseEntity~VehicleResponse~
         +deleteVehicle(Long) ResponseEntity~Void~
     }
 
     AuthController --> IAuthService : uses
-    UserController --> IUserService : uses
+    ProfilController --> IProfilService : uses
     RouteController --> IRouteService : uses
     ReservationController --> IReservationService : uses
     VehicleController --> IVehicleService : uses
+
 
 ````
 
