@@ -3,33 +3,39 @@
 ```mermaid
 
 classDiagram
-    class User {
+    class UserAccount {
         -Long id
-        -String pseudo
-        -String firstname
-        -String lastname
-        -String phone
         -String email
         -String password
         -String token
         -String resetPasswordToken
-        -LocalDate resetPasswordExpiresAt
-        -LocalDateTime lastLoginAt
+        -LocalDateTime resetPasswordExpiresAt
         -String status
         -Role role
+        -UserProfil profil
+        -Set~UserNotification~ userNotifications
+        +isActive()
+        +hasCompletedProfile()
+    }
+
+    class UserProfil {
+        -Long id
+        -String firstname
+        -String lastname
+        -String phone
+        -UserAccount account
         -Set~Vehicle~ vehicles
         -Set~UserRoute~ userRoutes
-        -Set~UserNotification~ userNotifications
+        +getFullName()
+        +isDriver()
         +getAvailableRoutes()
         +getReservations()
-        +isDriver()
-        +isActive()
     }
 
     class Role {
         -Long id
         -String label
-        -Set~User~ users
+        -Set~UserAccount~ users
         +hasPermission(String)
     }
 
@@ -38,7 +44,7 @@ classDiagram
         -Integer kms
         -Short availableSeats
         -LocalDateTime tripDatetime
-        -User driver
+        -UserProfil driver
         -Icon icon
         -Set~UserRoute~ userRoutes
         -Set~RouteLocation~ routeLocations
@@ -70,7 +76,7 @@ classDiagram
         -String carregistration
         -String additionalInfo
         -Model model
-        -User user
+        -UserProfil owner
         +getFullDescription()
         +getBrandName()
     }
@@ -116,13 +122,14 @@ classDiagram
     }
 
     class UserRoute {
-        -User user
+        -UserProfil userProfil
         -Route route
         -String roleInRoute
         -String status
         -LocalDateTime createdAt
         +isPassenger()
         +isConfirmed()
+        +isPending()
     }
 
     class RouteLocation {
@@ -134,25 +141,30 @@ classDiagram
     }
 
     class UserNotification {
-        -User user
+        -UserAccount userAccount
         -Notification notification
         -LocalDateTime createdAt
         -Boolean isRead
         +markAsRead()
     }
 
-    User "1" --> "1" Role : has
-    User "1" --> "*" Vehicle : owns
-    User "1" --> "*" UserRoute : participates
-    User "1" --> "*" UserNotification : receives
+    UserAccount "1" --> "1" Role : has
+    UserAccount "1" --> "0..1" UserProfil : has
+    UserAccount "1" --> "*" UserNotification : receives
     
-    Route "1" --> "1" User : driven by
+    UserProfil "1" --> "1" UserAccount : belongs to
+    UserProfil "1" --> "*" Vehicle : owns
+    UserProfil "1" --> "*" UserRoute : participates
+    UserProfil "1" --> "*" Route : creates as driver
+    
+    Route "1" --> "1" UserProfil : driven by
     Route "1" --> "0..1" Icon : has
     Route "1" --> "*" UserRoute : contains
     Route "1" --> "*" RouteLocation : has
     Route "1" --> "*" Historical : tracks
     
     Vehicle "*" --> "1" Model : has
+    Vehicle "*" --> "1" UserProfil : belongs to
     Model "*" --> "1" Brand : belongs to
     
     Location "1" --> "*" RouteLocation : referenced in
@@ -160,14 +172,15 @@ classDiagram
     Notification "*" --> "0..1" TypeNotification : has type
     Notification "1" --> "*" UserNotification : sent to
     
-    UserRoute "*" --> "1" User : links
+    UserRoute "*" --> "1" UserProfil : links
     UserRoute "*" --> "1" Route : links
     
     RouteLocation "*" --> "1" Route : belongs to
     RouteLocation "*" --> "1" Location : references
     
-    UserNotification "*" --> "1" User : belongs to
+    UserNotification "*" --> "1" UserAccount : belongs to
     UserNotification "*" --> "1" Notification : references
+
 
 
 ```
