@@ -1,4 +1,4 @@
 # **MCD**
 
-<img width="1144" height="1544" alt="image" src="https://github.com/user-attachments/assets/b84e745e-25c1-4ff7-87db-c8985b225b25" />
 
+<img width="1592" height="2142" alt="MCD" src="https://github.com/user-attachments/assets/b2a21302-758b-4dd5-94d6-56230f83984e" />
