@@ -32,6 +32,13 @@ CREATE TABLE IF NOT EXISTS role_user(
    UNIQUE(label)
 );
 
+CREATE TABLE IF NOT EXISTS status(
+   Id_status SERIAL,
+   label VARCHAR(50) NOT NULL,
+   PRIMARY KEY(Id_status),
+   UNIQUE(label)
+);
+
 CREATE TABLE IF NOT EXISTS location(
    Id_location SERIAL,
    street_number VARCHAR(20),
@@ -57,13 +64,14 @@ CREATE TABLE IF NOT EXISTS user_account(
    token VARCHAR(255),
    reset_password_token VARCHAR(255),
    reset_password_expires_at TIMESTAMP,
-   status VARCHAR(50) NOT NULL DEFAULT 'ACTIVE',
+   Id_status INT NOT NULL,
    Id_role INT NOT NULL,
    PRIMARY KEY(Id_account),
    UNIQUE(email),
    UNIQUE(token),
    UNIQUE(reset_password_token),
    FOREIGN KEY(Id_role) REFERENCES role_user(Id_role) ON DELETE RESTRICT
+   FOREIGN KEY(Id_status) REFERENCES status(Id_status) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS user_profil(
