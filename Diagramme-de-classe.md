@@ -543,6 +543,8 @@ classDiagram
     CustomUserDetailsService --|> UserDetailsService : implements                                   
     AuthServiceImpl --> PasswordEncoder : uses                                                      
     AuthServiceImpl --> JwtTokenProvider : uses
+    AuthServiceImpl --> AuthenticationManager : uses
+    CustomUserDetailsService --> UserRepository : uses
 
 ````
 
