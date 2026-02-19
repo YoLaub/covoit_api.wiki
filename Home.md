@@ -18,7 +18,7 @@ Le projet vise à créer une plateforme permettant aux utilisateurs de :
 
 ### Backend - API REST
 
-L'API REST est développée avec **Symfony** ou **Spring Framework** et expose l'ensemble des fonctionnalités via des routes RESTful. Elle assure l'authentification par token, la gestion des trajets, des réservations et l'intégration avec l'API Brevo pour l'envoi d'emails.
+L'API REST est développée avec **Spring Boot** et expose l'ensemble des fonctionnalités via des routes RESTful. Elle assure l'authentification par token, la gestion des trajets, des réservations et l'intégration avec l'API Brevo pour l'envoi d'emails.
 
 ### Base de données
 
