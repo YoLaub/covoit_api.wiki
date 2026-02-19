@@ -1,3 +1,5 @@
+# Diagramme d'architecture applicative - Covoit API
+
 ```mermaid
 
 graph TB
@@ -7,39 +9,42 @@ graph TB
     
     subgraph "API Layer"
         B[Spring Boot API REST]
-        C[Security Filter<br/>Token Authentication]
+        C[Security Filter<br/>JWT Authentication]
         D[Controllers]
     end
     
     subgraph "Business Layer"
         E[Services]
-        F[UserService]
+        F[AuthService]
         G[RouteService]
         H[ReservationService]
         I[EmailService]
+        J[ProfilService]
     end
     
     subgraph "Data Layer"
-        J[Repositories<br/>JPA/Hibernate]
-        K[Entities]
+        K[Repositories<br/>JPA/Hibernate]
+        L[Entities]
     end
     
     subgraph "External Services"
-        L[API Brevo<br/>Email Service]
+        M[API Brevo<br/>Email Service]
     end
     
-    subgraph "Database"
-        M[(PostgreSQL)]
+    subgraph "Hosting - Render"
+        N[(PostgreSQL<br/>Render DB)]
+        O[Web Service<br/>Docker Container]
     end
     
     subgraph "CI/CD Pipeline"
-        N[GitHub/GitLab]
-        O[Tests Integration<br/>SpringBootTest]
-        P[SonarQube<br/>Quality Analysis]
-        Q[Deploy WAR]
+        P[GitHub Repository]
+        Q[GitHub Actions]
+        R[Build & Tests<br/>JaCoCo 81%]
+        S[SonarCloud<br/>Quality Analysis]
+        T[Deploy Hook<br/>Render]
     end
-
-    A -->|HTTP/JSON + Token| B
+    
+    A -->|HTTP/JSON + JWT| B
     B --> C
     C --> D
     D --> E
@@ -47,23 +52,35 @@ graph TB
     E --> G
     E --> H
     E --> I
-    F --> J
-    G --> J
-    H --> J
-    I -->|REST API| L
+    E --> J
+    F --> K
+    G --> K
+    H --> K
     J --> K
-    K -->|SQL| M
+    I -->|REST API| M
+    K --> L
+    L -->|SQL| N
+    O -->|Hosts| B
     
-    N --> O
-    O --> P
     P --> Q
+    Q --> R
+    R --> S
+    S --> T
+    T -->|Auto Deploy| O
     
     style A fill:#e1f5ff
     style B fill:#fff4e1
-    style M fill:#e8f5e9
-    style L fill:#fce4ec
-    style N fill:#f3e5f5
+    style N fill:#e8f5e9
+    style M fill:#fce4ec
+    style P fill:#f3e5f5
+    style O fill:#fff8e1
+    style Q fill:#f3e5f5
 ```
+
+
+
+# Diagramme de flux des requêtes - Covoit API
+
 
 ````mermaid
 
@@ -77,7 +94,6 @@ graph LR
             B1[AuthController]
             B2[RouteController]
             B3[ReservationController]
-            B4[UserController]
         end
         
         subgraph "Services"
