@@ -3,82 +3,90 @@
 
 
 ````mermaid
+
 erDiagram
-    icon ||--o{ route : "defines"
+    role_user {
+        SERIAL Id_role PK
+        VARCHAR label UK
+    }
+
+    status {
+        SERIAL Id_status PK
+        VARCHAR label UK
+    }
+
     icon {
         SERIAL Id_icon PK
         VARCHAR label UK
     }
 
-    brand ||--o{ model : "contains"
     brand {
         SERIAL Id_brand PK
         VARCHAR label UK
     }
 
-    model ||--o{ vehicule : "used_by"
+    type_notif {
+        SERIAL Id_type_notif PK
+        VARCHAR label UK
+    }
+
     model {
         SERIAL Id_model PK
         VARCHAR label
         INT Id_brand FK
     }
 
-    role_user ||--o{ user_profil : "assigns"
-    role_user {
-        SERIAL Id_role PK
-        VARCHAR label UK
-    }
-
-    location ||--o{ route_location : "located_in"
-    location {
-        SERIAL Id_location PK
-        VARCHAR label_address
-        VARCHAR city
-        VARCHAR postcode
-        DECIMAL latitude
-        DECIMAL longitude
-    }
-
-    type_notif ||--o{ notification : "categorizes"
-    type_notif {
-        SERIAL Id_type_notif PK
-        VARCHAR label UK
-    }
-
-    user_profil ||--o{ vehicule : "owns"
-    user_profil ||--o{ user_route : "participates"
-    user_profil ||--o{ user_notification : "receives"
-    user_profil {
-        SERIAL Id_User PK
-        VARCHAR pseudo UK
+    user_account {
+        SERIAL Id_account PK
         VARCHAR email UK
         VARCHAR password
         VARCHAR token UK
         VARCHAR reset_password_token UK
-        DATE reset_password_expires_at
-        TIMESTAMP last_login_at
-        BOOLEAN etat
+        TIMESTAMP reset_password_expires_at
+        INT Id_status FK
         INT Id_role FK
     }
 
-    route ||--o{ historical : "tracked_by"
-    route ||--o{ user_route : "involves"
-    route ||--o{ route_location : "passes_through"
-    route {
-        SERIAL Id_route PK
-        SMALLINT place
-        DATE date_
-        TIME hour_
-        INT distance
-        INT Id_icon FK
+    user_profil {
+        SERIAL Id_profil PK
+        VARCHAR firstname
+        VARCHAR lastname
+        VARCHAR phone
+        INT Id_account FK "UK"
     }
 
     vehicule {
         SERIAL Id_vehicule PK
-        SMALLINT place
+        SMALLINT seats
+        VARCHAR carregistration UK
         TEXT additional_info
         INT Id_model FK
-        INT Id_User FK
+        INT Id_profil FK
+    }
+
+    route {
+        SERIAL Id_route PK
+        INT kms
+        SMALLINT available_seats
+        TIMESTAMP trip_datetime
+        INT Id_profil FK
+        INT Id_icon FK
+    }
+
+    location {
+        SERIAL Id_location PK
+        VARCHAR street_number
+        VARCHAR street_name
+        VARCHAR postal_code
+        VARCHAR city_name
+        DECIMAL latitude
+        DECIMAL longitude
+    }
+
+    route_location {
+        INT Id_route PK "FK"
+        INT Id_location PK "FK"
+        VARCHAR type
     }
 
     historical {
@@ -88,32 +96,45 @@ erDiagram
         INT Id_route FK
     }
 
-    notification ||--o{ user_notification : "sent_to"
+    user_route {
+        INT Id_profil PK "FK"
+        INT Id_route PK "FK"
+        VARCHAR role_in_route
+        VARCHAR status
+        TIMESTAMP created_at
+    }
+
     notification {
         SERIAL Id_notification PK
         TEXT contain UK
         INT Id_type_notif FK
     }
 
-    user_route {
-        INT Id_User FK "PK"
-        INT Id_route FK "PK"
-        VARCHAR role_in_route
-        VARCHAR status
-    }
-
     user_notification {
-        INT Id_User FK "PK"
-        INT Id_notification FK "PK"
+        SERIAL Id_user_notification PK
+        INT Id_account FK
+        INT Id_notification FK
         TIMESTAMP created_at
         BOOLEAN is_read
     }
 
-    route_location {
-        INT Id_route FK "PK"
-        INT Id_location FK "PK"
-        VARCHAR type
-    }
+    %% Relations avec cascades
+    role_user ||--o{ user_account : "RESTRICT"
+    status ||--o{ user_account : "RESTRICT"
+    user_account ||--|| user_profil : "CASCADE"
+    user_profil ||--o| vehicule : "CASCADE"
+    model ||--o{ vehicule : "RESTRICT"
+    brand ||--o{ model : "CASCADE"
+    user_profil ||--o{ route : "CASCADE"
+    icon ||--o{ route : "SET NULL"
+    route ||--o{ historical : "CASCADE"
+    route ||--o{ route_location : "CASCADE"
+    location ||--o{ route_location : "RESTRICT"
+    user_profil ||--o{ user_route : "CASCADE"
+    route ||--o{ user_route : "CASCADE"
+    type_notif ||--o{ notification : "SET NULL"
+    notification ||--o{ user_notification : "CASCADE"
+    user_account ||--o{ user_notification : "CASCADE"
 
 ````
 
