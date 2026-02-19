@@ -185,453 +185,364 @@ classDiagram
 
 ```
 
-# **DTOs Request**
+# DTOs Request
 
 ```mermaid
 
-classDiagram
-    class LoginRequest {
-        -String email
-        -String password
-        +validate()
-    }
-
-    class RegisterRequest {
-        -String email
-        -String password
-        -String confirmPassword
-        +validate()
-        +passwordsMatch()
-    }
-
-    class CreateProfilRequest {
-        -String firstname
-        -String lastname
-        -String phone
-        +validate()
-    }
-
-    class UpdateProfilRequest {
-        -String firstname
-        -String lastname
-        -String phone
-        +validate()
-    }
-
-    class CreateRouteRequest {
-        -Integer kms
-        -LocalDateTime tripDatetime
-        -Short availableSeats
-        -AddressRequest startingAddress
-        -AddressRequest arrivalAddress
-        +validate()
-    }
-
-    class AddressRequest {
-        -String streetNumber
-        -String streetName
-        -String postalCode
-        -String cityName
-        +validate()
-    }
-
-    class SearchRouteRequest {
-        -String startingCity
-        -String arrivalCity
-        -LocalDate tripDate
-        +validate()
-    }
-
-    class ReservationRequest {
-        +validate()
-    }
-
-    class CreateVehicleRequest {
-        -String model
-        -Short seats
-        -String brand
-        -String carregistration
-        +validate()
-    }
-
-    class UpdateAccountStatusRequest {
-        -String status
-        +validate()
-    }
-
-    CreateRouteRequest --> AddressRequest : uses
+classDiagram                                                                                        
+    class RegisterRequest {                                                                         
+        +String email                                                                               
+        +String password                                                                            
+    }                                                                                               
+                                                                                                    
+    class LoginRequest {                                                                            
+        +String email                                                                               
+        +String password                                                                            
+    }                                                                                               
+                                                                                                    
+    class ProfilRequest {                                                                           
+        +String firstname                                                                           
+        +String lastname                                                                            
+        +String phone                                                                               
+    }                                                                                               
+                                                                                                    
+    class BrandRequest {                                                                            
+        +String label                                                                               
+    }                                                                                               
+                                                                                                    
+    class VehicleRequest {                                                                          
+        +Short seats                                                                                
+        +String carregistration                                                                     
+        +String additionalInfo                                                                      
+        +Integer modelId                                                                            
+    }                                                                                               
+                                                                                                    
+    class RouteRequest {                                                                            
+        +Integer kms                                                                                
+        +Short availableSeats                                                                       
+        +LocalDate tripDate                                                                         
+        +LocalTime tripHour                                                                         
+        +Integer iconId                                                                             
+        +AddressRequest startingAddress                                                             
+        +AddressRequest arrivalAddress                                                              
+    }                                                                                               
+                                                                                                    
+    class AddressRequest {                                                                          
+        +String streetNumber                                                                        
+        +String streetName                                                                          
+        +String postalCode                                                                          
+        +String city                                                                                
+        +Double latitude                                                                            
+        +Double longitude                                                                           
+    }                                                                                               
+                                                                                                    
+    RouteRequest *-- AddressRequest : compose
 
 
 
 ```
 
-# ** DTOs Response**
+# DTOs Response
 
 ```mermaid
 
  
-classDiagram
-    class AuthResponse {
-        -String token
-        -Long accountId
-        -String email
-        -String role
-        -Boolean hasCompletedProfile
-    }
-
-    class UserProfilResponse {
-        -Long profilId
-        -Long accountId
-        -String firstname
-        -String lastname
-        -String phone
-        -String status
-        -Boolean hasVehicle
-        -VehicleResponse vehicle
-    }
-
-    class DriverResponse {
-        -Long profilId
-        -String firstname
-        -String lastname
-        -String phone
-        -String email
-    }
-
-    class PassengerResponse {
-        -Long profilId
-        -String firstname
-        -String lastname
-        -String phone
-        -String email
-    }
-
-    class RouteResponse {
-        -Long id
-        -LocationResponse startingAddress
-        -LocationResponse arrivalAddress
-        -LocalDateTime tripDatetime
-        -Integer kms
-        -Short availableSeats
-        -String driverName
-        -String iconLabel
-    }
-
-    class RouteDetailResponse {
-        -Long id
-        -LocationResponse startingAddress
-        -LocationResponse arrivalAddress
-        -LocalDateTime tripDatetime
-        -Integer kms
-        -Short availableSeats
-        -DriverResponse driver
-        -List~PassengerResponse~ passengers
-        -VehicleResponse vehicle
-    }
-
-    class ReservationResponse {
-        -Long id
-        -RouteResponse route
-        -String status
-        -String roleInRoute
-        -LocalDateTime createdAt
-    }
-
-    class ApiResponse~T~ {
-        -Boolean success
-        -String message
-        -T data
-        -LocalDateTime timestamp
-    }
-
-    class VehicleResponse {
-        -Long id
-        -String brand
-        -String model
-        -Short seats
-        -String carregistration
-    }
-
-    class LocationResponse {
-        -Long id
-        -String streetNumber
-        -String streetName
-        -String postalCode
-        -String cityName
-        -BigDecimal latitude
-        -BigDecimal longitude
-    }
-
-    RouteDetailResponse --> DriverResponse : contains
-    RouteDetailResponse --> PassengerResponse : contains
-    RouteDetailResponse --> VehicleResponse : contains
-    RouteDetailResponse --> LocationResponse : contains
-    RouteResponse --> LocationResponse : contains
-    UserProfilResponse --> VehicleResponse : contains
-    ReservationResponse --> RouteResponse : contains
+classDiagram                                                                                        
+    class AuthResponse {                                                                            
+        +String token                                                                               
+        +String email                                                                               
+        +String role                                                                                
+    }                                                                                               
+                                                                                                    
+    class BrandResponse {                                                                           
+        +Integer id                                                                                 
+        +String label                                                                               
+    }                                                                                               
+                                                                                                    
+    class ProfilResponse {                                                                          
+        +Integer id                                                                                 
+        +String firstname                                                                           
+        +String lastname                                                                            
+        +String phone                                                                               
+        +String email                                                                               
+    }                                                                                               
+                                                                                                    
+    class VehicleResponse {                                                                         
+        +Integer id                                                                                 
+        +Short seats                                                                                
+        +String carregistration                                                                     
+        +String additionalInfo                                                                      
+        +String modelName                                                                           
+        +String brandName                                                                           
+    }                                                                                               
+                                                                                                    
+    class LocationResponse {                                                                        
+        +String streetNumber                                                                        
+        +String streetName                                                                          
+        +String postalCode                                                                          
+        +String cityName                                                                            
+    }                                                                                               
+                                                                                                    
+    class RouteResponse {                                                                           
+        +Integer id                                                                                 
+        +Integer kms                                                                                
+        +Short availableSeats                                                                       
+        +LocalDate date                                                                             
+        +LocalTime hour                                                                             
+        +String iconLabel                                                                           
+        +String driverName                                                                          
+        +LocationResponse departure                                                                 
+        +LocationResponse arrival                                                                   
+    }                                                                                               
+                                                                                                    
+    class ReservationResponse {                                                                     
+        +Integer routeId                                                                            
+        +String status                                                                              
+        +LocalDateTime createdAt                                                                    
+        +String departureCity                                                                       
+        +String arrivalCity                                                                         
+        +String tripDate                                                                            
+        +String driverName                                                                          
+    }                                                                                               
+                                                                                                    
+    RouteResponse *-- LocationResponse : contains
 
 
 ```
-# **Services (Interfaces et Implémentations)**
+# Services (Interfaces et Implémentations)
 
 ```mermaid
 
-classDiagram
-    class IAuthService {
-        <<interface>>
-        +login(LoginRequest) AuthResponse
-        +register(RegisterRequest) AuthResponse
-        +validateToken(String) boolean
-    }
-
-    class IUserService {
-        <<interface>>
-        +getUserById(Long) UserResponse
-        +updateUser(Long, UpdateUserRequest) UserResponse
-        +deleteUser(Long) void
-        +getAllUsers() List~UserResponse~
-    }
-
-    class IRouteService {
-        <<interface>>
-        +createRoute(CreateRouteRequest) RouteResponse
-        +getRouteById(Long) RouteDetailResponse
-        +searchRoutes(SearchRouteRequest) List~RouteResponse~
-        +deleteRoute(Long) void
-        +getAllRoutes() List~RouteResponse~
-        +getRoutesByDriver(Long) List~RouteResponse~
-    }
-
-    class IReservationService {
-        <<interface>>
-        +createReservation(ReservationRequest) ReservationResponse
-        +cancelReservation(Long) void
-        +getReservationsByUser(Long) List~ReservationResponse~
-        +getPassengersByRoute(Long) List~PassengerResponse~
-    }
-
-    class IVehicleService {
-        <<interface>>
-        +createVehicle(CreateVehicleRequest) VehicleResponse
-        +updateVehicle(Long, CreateVehicleRequest) VehicleResponse
-        +deleteVehicle(Long) void
-        +getVehiclesByUser(Long) List~VehicleResponse~
-    }
-
-    class IEmailService {
-        <<interface>>
-        +sendReservationConfirmation(User, Route) void
-        +sendCancellationNotification(User, Route) void
-        +sendEmailToDriver(User, Route, String) void
-        +sendEmailToPassengers(Route, String) void
-    }
-
-    class INotificationService {
-        <<interface>>
-        +createNotification(User, String, TypeNotification) void
-        +getUnreadNotifications(Long) List~Notification~
-        +markAsRead(Long, Long) void
-    }
-
-    class AuthServiceImpl {
-        -UserRepository userRepository
-        -JwtTokenProvider tokenProvider
-        -PasswordEncoder passwordEncoder
-        +login(LoginRequest) AuthResponse
-        +register(RegisterRequest) AuthResponse
-        +validateToken(String) boolean
-    }
-
-    class RouteServiceImpl {
-        -RouteRepository routeRepository
-        -RouteMapper routeMapper
-        -IReservationService reservationService
-        -INotificationService notificationService
-        +createRoute(CreateRouteRequest) RouteResponse
-        +searchRoutes(SearchRouteRequest) List~RouteResponse~
-    }
-
-    class ReservationServiceImpl {
-        -UserRouteRepository userRouteRepository
-        -RouteRepository routeRepository
-        -IEmailService emailService
-        -INotificationService notificationService
-        +createReservation(ReservationRequest) ReservationResponse
-        +cancelReservation(Long) void
-    }
-
-    class EmailServiceImpl {
-        -RestTemplate restTemplate
-        -String brevoApiKey
-        -String brevoApiUrl
-        +sendReservationConfirmation(User, Route) void
-        +sendEmailToDriver(User, Route, String) void
-    }
-
-    IAuthService <|.. AuthServiceImpl : implements
-    IUserService <|.. UserServiceImpl : implements
-    IRouteService <|.. RouteServiceImpl : implements
-    IReservationService <|.. ReservationServiceImpl : implements
-    IVehicleService <|.. VehicleServiceImpl : implements
-    IEmailService <|.. EmailServiceImpl : implements
-    INotificationService <|.. NotificationServiceImpl : implements
+classDiagram                                                                                        
+    %% Interfaces                                                                                   
+    class IAuthService {                                                                            
+        <<interface>>                                                                               
+        +register(RegisterRequest) AuthResponse                                                     
+        +login(String, String) AuthResponse                                                         
+    }                                                                                               
+                                                                                                    
+    class IProfilService {                                                                          
+        <<interface>>                                                                               
+        +createProfil(ProfilRequest, String) Profil                                                 
+        +addVehicle(Vehicle, Integer) Vehicle                                                       
+        +updateProfil(Integer, ProfilRequest, String) Profil                                        
+        +deleteProfil(Integer, String) void                                                         
+        +getDriverTrips(Integer) List~RouteResponse~                                                
+        +getPassengerTrips(Integer) List~RouteResponse~                                             
+    }                                                                                               
+                                                                                                    
+    class IRouteService {                                                                           
+        <<interface>>                                                                               
+        +createRoute(Route, Location, Location, String) Route                                       
+        +searchRoutesWithDetails(String, String, LocalDate) List~RouteResponse~                     
+        +updateRouteSeats(Integer, Short, String) Route                                             
+        +updateRoute(Integer, RouteRequest, String) Route                                           
+    }                                                                                               
+                                                                                                    
+    class IReservationService {                                                                     
+        <<interface>>                                                                               
+        +reservePlace(Integer, String) ReservationResponse                                          
+        +cancelReservation(Integer, String) void                                                    
+        +getPassengerReservations(String) List~ReservationResponse~                                 
+    }                                                                                               
+                                                                                                    
+    class IEmailService {                                                                           
+        <<interface>>                                                                               
+        +sendSimpleMessage(String, String, String) void                                             
+    }                                                                                               
+                                                                                                    
+    %% Implementations                                                                              
+    class AuthServiceImpl {                                                                         
+        -UserRepository userRepository                                                              
+        -JwtTokenProvider tokenProvider                                                             
+        -AuthenticationManager authManager                                                          
+    }                                                                                               
+                                                                                                    
+    class ProfilServiceImpl {                                                                       
+        -ProfilRepository profilRepository                                                          
+        -VehicleRepository vehicleRepository                                                        
+        -IRouteService routeService                                                                 
+    }                                                                                               
+                                                                                                    
+    class RouteServiceImpl {                                                                        
+        -RouteRepository routeRepository                                                            
+        -RouteLocationRepository routeLocationRepository                                            
+        -UserRouteRepository userRouteRepository                                                    
+    }                                                                                               
+                                                                                                    
+    class ReservationServiceImpl {                                                                  
+        -UserRouteRepository userRouteRepository                                                    
+        -IEmailService emailService                                                                 
+        -IRouteService routeService                                                                 
+    }                                                                                               
+                                                                                                    
+    class EmailServiceImpl {                                                                        
+        -String apiKey (Brevo)                                                                      
+        -RestTemplate restTemplate                                                                  
+    }                                                                                               
+                                                                                                    
+    %% Relationships                                                                                
+    IAuthService <|.. AuthServiceImpl : implements                                                  
+    IProfilService <|.. ProfilServiceImpl : implements                                              
+    IRouteService <|.. RouteServiceImpl : implements                                                
+    IReservationService <|.. ReservationServiceImpl : implements                                    
+    IEmailService <|.. EmailServiceImpl : implements                                                
+                                                                                                    
+    %% Dependencies between services                                                                
+    ProfilServiceImpl --> IRouteService : uses                                                      
+    ReservationServiceImpl --> IRouteService : uses                                                 
+    ReservationServiceImpl --> IEmailService : uses 
+   
 ````
 
-# **Controllers **
+# Controllers 
 
 ```mermaid
 
-classDiagram
-    class AuthController {
-        -IAuthService authService
-        +login(LoginRequest) ResponseEntity~AuthResponse~
-        +register(RegisterRequest) ResponseEntity~AuthResponse~
-        +refreshToken() ResponseEntity~AuthResponse~
-    }
+classDiagram                                                                                        
+    class AuthController {                                                                          
+        -IAuthService authService                                                                   
+        +register(RegisterRequest) ResponseEntity                                                   
+        +login(LoginRequest) ResponseEntity                                                         
+    }                                                                                               
+                                                                                                    
+    class BrandController {                                                                         
+        -BrandRepository brandRepository                                                            
+        -EntityMapper entityMapper                                                                  
+        +getAll() ResponseEntity                                                                    
+        +create(BrandRequest) ResponseEntity                                                        
+        +update(Integer, BrandRequest) ResponseEntity                                               
+        +delete(Integer) ResponseEntity                                                             
+    }                                                                                               
+                                                                                                    
+    class ProfilController {                                                                        
+        -IProfilService profilService                                                               
+        -EntityMapper entityMapper                                                                  
+        +create(ProfilRequest, Principal) ResponseEntity                                            
+        +update(Integer, ProfilRequest, Principal) ResponseEntity                                   
+        +delete(Integer, Principal) ResponseEntity                                                  
+        +getTripsAsDriver(Integer) ResponseEntity                                                   
+        +getTripsAsPassenger(Integer) ResponseEntity                                                
+        +getAll() ResponseEntity                                                                    
+        +getById(Integer) ResponseEntity                                                            
+    }                                                                                               
+                                                                                                    
+    class ReservationController {                                                                   
+        -IReservationService reservationService                                                     
+        +reserve(Integer, Principal) ResponseEntity                                                 
+        +getMyReservations(Principal) ResponseEntity                                                
+        +cancel(Integer, Principal) ResponseEntity                                                  
+        +getRoutePassengers(Integer) ResponseEntity                                                 
+    }                                                                                               
+                                                                                                    
+    class RouteController {                                                                         
+        -IRouteService routeService                                                                 
+        -EntityMapper entityMapper                                                                  
+        -IconRepository iconRepository                                                              
+        +search(String, String, LocalDate) ResponseEntity                                           
+        +create(RouteRequest, Principal) ResponseEntity                                             
+        +update(Integer, RouteRequest, Principal) ResponseEntity                                    
+        +updateSeats(Integer, Map, Principal) ResponseEntity                                        
+        +getById(Integer) ResponseEntity                                                            
+        +delete(Integer, Principal) ResponseEntity                                                  
+    }                                                                                               
+                                                                                                    
+    class VehicleController {                                                                       
+        -IProfilService profilService                                                               
+        -ProfilRepository profilRepository                                                          
+        -ModelRepository modelRepository                                                            
+        -EntityMapper entityMapper                                                                  
+        +create(VehicleRequest, Principal) ResponseEntity                                           
+        +getMyVehicle(Principal) ResponseEntity                                                     
+        +update(Integer, VehicleRequest, Principal) ResponseEntity                                  
+        +delete(Integer, Principal) ResponseEntity                                                  
+        +getAllCars() ResponseEntity                                                                
+        +getCarById(Integer) ResponseEntity                                                         
+    }                                                                                               
+                                                                                                    
+    %% Relations avec les interfaces de services                                                    
+    AuthController --> IAuthService : uses                                                          
+    ProfilController --> IProfilService : uses                                                      
+    ReservationController --> IReservationService : uses                                            
+    RouteController --> IRouteService : uses                                                        
+    VehicleController --> IProfilService : uses                                                     
+                                                                                                    
+    %% Relations avec les mappers et repos                                                          
+    BrandController --> EntityMapper : uses                                                         
+    ProfilController --> EntityMapper : uses                                                        
+    RouteController --> EntityMapper : uses                                                         
+    VehicleController --> EntityMapper : uses
+    VehicleController --> ModelRepository : uses
+    VehicleController --> ProfilRepository : uses
+    RouteController --> IconRepository : uses
+    BrandController --> BrandRepository : uses
 
-    class ProfilController {
-        -IProfilService profilService
-        +createProfil(CreateProfilRequest) ResponseEntity~UserProfilResponse~
-        +getProfil(Long) ResponseEntity~UserProfilResponse~
-        +updateProfil(Long, UpdateProfilRequest) ResponseEntity~UserProfilResponse~
-        +updateStatus(Long, UpdateAccountStatusRequest) ResponseEntity~Void~
-        +getProfilTripsDriver(Long) ResponseEntity~List~RouteResponse~~
-        +getProfilTripsPassenger(Long) ResponseEntity~List~RouteResponse~~
-    }
-
-    class RouteController {
-        -IRouteService routeService
-        +createRoute(CreateRouteRequest) ResponseEntity~RouteResponse~
-        +getRoute(Long) ResponseEntity~RouteDetailResponse~
-        +searchRoutes(SearchRouteRequest) ResponseEntity~List~RouteResponse~~
-        +updateRoute(Long, CreateRouteRequest) ResponseEntity~RouteResponse~
-        +deleteRoute(Long) ResponseEntity~Void~
-        +getAllRoutes() ResponseEntity~List~RouteResponse~~
-    }
-
-    class ReservationController {
-        -IReservationService reservationService
-        +createReservation(Long routeId, ReservationRequest) ResponseEntity~ReservationResponse~
-        +cancelReservation(Long) ResponseEntity~Void~
-        +getRoutePassengers(Long) ResponseEntity~List~PassengerResponse~~
-    }
-
-    class VehicleController {
-        -IVehicleService vehicleService
-        +createVehicle(CreateVehicleRequest) ResponseEntity~VehicleResponse~
-        +getVehicle(Long) ResponseEntity~VehicleResponse~
-        +updateVehicle(Long, CreateVehicleRequest) ResponseEntity~VehicleResponse~
-        +deleteVehicle(Long) ResponseEntity~Void~
-    }
-
-    AuthController --> IAuthService : uses
-    ProfilController --> IProfilService : uses
-    RouteController --> IRouteService : uses
-    ReservationController --> IReservationService : uses
-    VehicleController --> IVehicleService : uses
-
-
-````
-
-# **Design Patterns**
-
- ````mermaid
-
-classDiagram
-    class NotificationStrategy {
-        <<interface>>
-        +send(User, String) void
-    }
-
-    class EmailNotificationStrategy {
-        -IEmailService emailService
-        +send(User, String) void
-    }
-
-    class InAppNotificationStrategy {
-        -INotificationService notificationService
-        +send(User, String) void
-    }
-
-    class NotificationFactory {
-        +createNotification(TypeNotification, String) Notification
-    }
-
-    class ReservationObserver {
-        <<interface>>
-        +onReservationCreated(UserRoute) void
-        +onReservationCancelled(UserRoute) void
-    }
-
-    class EmailNotificationObserver {
-        -IEmailService emailService
-        +onReservationCreated(UserRoute) void
-        +onReservationCancelled(UserRoute) void
-    }
-
-    class HistoricalObserver {
-        -HistoricalRepository historicalRepository
-        +onReservationCreated(UserRoute) void
-        +onReservationCancelled(UserRoute) void
-    }
-
-    class ReservationSubject {
-        -List~ReservationObserver~ observers
-        +attach(ReservationObserver) void
-        +detach(ReservationObserver) void
-        +notifyReservationCreated(UserRoute) void
-        +notifyReservationCancelled(UserRoute) void
-    }
-
-    NotificationStrategy <|.. EmailNotificationStrategy : implements
-    NotificationStrategy <|.. InAppNotificationStrategy : implements
-    
-    ReservationObserver <|.. EmailNotificationObserver : implements
-    ReservationObserver <|.. HistoricalObserver : implements
-    
-    ReservationSubject --> ReservationObserver : notifies
 
 ````
 
-# **Security**
+
+# Security
 
 ````mermaid
 
-classDiagram
-    class JwtTokenProvider {
-        -String jwtSecret
-        -Long jwtExpiration
-        +generateToken(User) String
-        +getUserIdFromToken(String) Long
-        +validateToken(String) boolean
-    }
+classDiagram                                                                                        
+    class SecurityConfig {                                                                          
+        <<Configuration>>                                                                           
+        +passwordEncoder() PasswordEncoder                                                          
+        +filterChain(HttpSecurity, JwtAuthenticationFilter) SecurityFilterChain                     
+        +authenticationManager(AuthenticationConfiguration) AuthenticationManager                   
+    }                                                                                               
+                                                                                                    
+    class JwtAuthenticationFilter {                                                                 
+        <<Filter>>                                                                                  
+        -JwtTokenProvider tokenProvider                                                             
+        -CustomUserDetailsService userDetailsService                                                
+        #doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain) void                
+    }                                                                                               
+                                                                                                    
+    class JwtTokenProvider {                                                                        
+        <<Utility>>                                                                                 
+        -String JWT_SECRET                                                                          
+        -long JWT_EXPIRATION                                                                        
+        +generateToken(String) String                                                               
+        +getEmailFromToken(String) String                                                           
+        +validateToken(String) boolean                                                              
+    }                                                                                               
+                                                                                                    
+    class CustomUserDetailsService {                                                                
+        <<Service>>                                                                                 
+        -UserRepository userRepository                                                              
+        +loadUserByUsername(String) UserDetails                                                     
+    }                                                                                               
+                                                                                                    
+    class UserDetailsService {                                                                      
+        <<Interface>>                                                                               
+        +loadUserByUsername(String) UserDetails                                                     
+    }                                                                                               
+                                                                                                    
+    class PasswordEncoder {                                                                         
+        <<Interface>>                                                                               
+        +encode(CharSequence) String                                                                
+        +matches(CharSequence, String) boolean                                                      
+    }                                                                                               
+                                                                                                    
+    class AuthServiceImpl {                                                                         
+        <<Service>>                                                                                 
+        -AuthenticationManager authenticationManager                                                
+        -PasswordEncoder passwordEncoder                                                            
+        -JwtTokenProvider tokenProvider                                                             
+        +login(String, String) AuthResponse                                                         
+        +register(RegisterRequest) AuthResponse                                                     
+    }                                                                                               
+                                                                                                    
+    %% Relations                                                                                    
+    SecurityConfig ..> JwtAuthenticationFilter : registers                                          
+    SecurityConfig ..> PasswordEncoder : defines                                                    
+    JwtAuthenticationFilter --> JwtTokenProvider : uses                                             
+    JwtAuthenticationFilter --> CustomUserDetailsService : uses                                     
+    CustomUserDetailsService --|> UserDetailsService : implements                                   
+    AuthServiceImpl --> PasswordEncoder : uses                                                      
+    AuthServiceImpl --> JwtTokenProvider : uses
 
-    class JwtAuthenticationFilter {
-        -JwtTokenProvider tokenProvider
-        -CustomUserDetailsService userDetailsService
-        +doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain) void
-    }
-
-    class CustomUserDetailsService {
-        -UserRepository userRepository
-        +loadUserByUsername(String) UserDetails
-        +loadUserById(Long) UserDetails
-    }
-
-    class SecurityConfig {
-        -JwtAuthenticationFilter jwtAuthFilter
-        -CustomUserDetailsService userDetailsService
-        +securityFilterChain(HttpSecurity) SecurityFilterChain
-        +passwordEncoder() PasswordEncoder
-    }
-
-    class JwtAuthenticationEntryPoint {
-        +commence(HttpServletRequest, HttpServletResponse, AuthenticationException) void
-    }
-
-    SecurityConfig --> JwtAuthenticationFilter : configures
-    SecurityConfig --> CustomUserDetailsService : uses
-    JwtAuthenticationFilter --> JwtTokenProvider : uses
-    JwtAuthenticationFilter --> CustomUserDetailsService : uses
 ````
 
