@@ -3,184 +3,121 @@
 ```mermaid
 
 classDiagram
-    class UserAccount {
-        -Long id
-        -String email
-        -String password
-        -String token
-        -String resetPasswordToken
-        -LocalDateTime resetPasswordExpiresAt
-        -String status
-        -Role role
-        -UserProfil profil
-        -Set~UserNotification~ userNotifications
-        +isActive()
-        +hasCompletedProfile()
+    %% --- MODULE SECURITE & COMPTE ---
+    class User {
+        +Integer id
+        +String email
+        +String password
+        +String token
+        +LocalDateTime lastLoginAt
     }
-
-    class UserProfil {
-        -Long id
-        -String firstname
-        -String lastname
-        -String phone
-        -UserAccount account
-        -Set~Vehicle~ vehicles
-        -Set~UserRoute~ userRoutes
-        +getFullName()
-        +isDriver()
-        +getAvailableRoutes()
-        +getReservations()
-    }
-
     class Role {
-        -Long id
-        -String label
-        -Set~UserAccount~ users
-        +hasPermission(String)
+        +Integer id
+        +String label
+    }
+    class Status {
+        +Integer id
+        +String label
     }
 
-    class Route {
-        -Long id
-        -Integer kms
-        -Short availableSeats
-        -LocalDateTime tripDatetime
-        -UserProfil driver
-        -Icon icon
-        -Set~UserRoute~ userRoutes
-        -Set~RouteLocation~ routeLocations
-        -Set~Historical~ historicals
-        +getAvailableSeats()
-        +getDriver()
-        +getPassengers()
-        +isFullyBooked()
-        +getStartingLocation()
-        +getArrivalLocation()
+    %% --- MODULE PROFIL & VEHICULE ---
+    class Profil {
+        +Integer id
+        +String firstname
+        +String lastname
+        +String phone
     }
-
-    class Location {
-        -Long id
-        -String streetNumber
-        -String streetName
-        -String postalCode
-        -String cityName
-        -BigDecimal latitude
-        -BigDecimal longitude
-        -Set~RouteLocation~ routeLocations
-        +getCoordinates()
-        +getFullAddress()
-    }
-
     class Vehicle {
-        -Long id
-        -Short seats
-        -String carregistration
-        -String additionalInfo
-        -Model model
-        -UserProfil owner
-        +getFullDescription()
-        +getBrandName()
+        +Integer id
+        +Short seats
+        +String carregistration
+        +String additionalInfo
     }
-
-    class Brand {
-        -Long id
-        -String label
-        -Set~Model~ models
-    }
-
     class Model {
-        -Long id
-        -String label
-        -Brand brand
-        -Set~Vehicle~ vehicles
-        +getFullName()
+        +Integer id
+        +String label
+    }
+    class Brand {
+        +Integer id
+        +String label
     }
 
-    class Icon {
-        -Long id
-        -String label
-        -Set~Route~ routes
+    %% --- MODULE TRAJET & LOGISTIQUE ---
+    class Route {
+        +Integer id
+        +Short place
+        +LocalDate date
+        +LocalTime hour
+        +Integer distance
     }
-
-    class Notification {
-        -Long id
-        -String contain
-        -TypeNotification typeNotification
-        -Set~UserNotification~ userNotifications
+    class Location {
+        +Integer id
+        +String cityName
+        +String postalCode
+        +Double latitude
+        +Double longitude
     }
-
-    class TypeNotification {
-        -Long id
-        -String label
-        -Set~Notification~ notifications
-    }
-
-    class Historical {
-        -Long id
-        -String comment
-        -LocalDateTime createdAt
-        -Route route
-    }
-
-    class UserRoute {
-        -UserProfil userProfil
-        -Route route
-        -String roleInRoute
-        -String status
-        -LocalDateTime createdAt
-        +isPassenger()
-        +isConfirmed()
-        +isPending()
-    }
-
     class RouteLocation {
-        -Route route
-        -Location location
-        -String type
-        +isStarting()
-        +isArrival()
+        +String type
+    }
+    class Icon {
+        +Integer id
+        +String label
+    }
+    class Historical {
+        +Integer id
+        +String comment
+        +LocalDateTime createdAt
     }
 
+    %% --- MODULE RESERVATION (Association) ---
+    class UserRoute {
+        +String roleInRoute
+        +String status
+        +LocalDateTime createdAt
+    }
+
+    %% --- MODULE NOTIFICATION ---
+    class Notification {
+        +Integer id
+        +String contain
+    }
+    class TypeNotification {
+        +Integer id
+        +String label
+    }
     class UserNotification {
-        -UserAccount userAccount
-        -Notification notification
-        -LocalDateTime createdAt
-        -Boolean isRead
-        +markAsRead()
+        +Integer id
+        +LocalDateTime createdAt
+        +Boolean isRead
     }
 
-    UserAccount "1" --> "1" Role : has
-    UserAccount "1" --> "0..1" UserProfil : has
-    UserAccount "1" --> "*" UserNotification : receives
-    
-    UserProfil "1" --> "1" UserAccount : belongs to
-    UserProfil "1" --> "*" Vehicle : owns
-    UserProfil "1" --> "*" UserRoute : participates
-    UserProfil "1" --> "*" Route : creates as driver
-    
-    Route "1" --> "1" UserProfil : driven by
-    Route "1" --> "0..1" Icon : has
-    Route "1" --> "*" UserRoute : contains
-    Route "1" --> "*" RouteLocation : has
-    Route "1" --> "*" Historical : tracks
-    
-    Vehicle "*" --> "1" Model : has
-    Vehicle "*" --> "1" UserProfil : belongs to
-    Model "*" --> "1" Brand : belongs to
-    
-    Location "1" --> "*" RouteLocation : referenced in
-    
-    Notification "*" --> "0..1" TypeNotification : has type
-    Notification "1" --> "*" UserNotification : sent to
-    
-    UserRoute "*" --> "1" UserProfil : links
-    UserRoute "*" --> "1" Route : links
-    
-    RouteLocation "*" --> "1" Route : belongs to
-    RouteLocation "*" --> "1" Location : references
-    
-    UserNotification "*" --> "1" UserAccount : belongs to
-    UserNotification "*" --> "1" Notification : references
+    %% --- RELATIONS ---
+    %% Sécurité
+    User "*" -- "1" Role : a un [RESTRICT]
+    User "*" -- "1" Status : a un [RESTRICT]
+    User "1" -- "1" Profil : définit [CASCADE]
 
+    %% Véhicule
+    Profil "1" -- "0..1" Vehicle : possède [CASCADE]
+    Vehicle "*" -- "1" Model : appartient à [RESTRICT]
+    Model "*" -- "1" Brand : est de marque [CASCADE]
+
+    %% Notifications
+    User "1" -- "*" UserNotification : reçoit [CASCADE]
+    UserNotification "*" -- "1" Notification : référence [CASCADE]
+    Notification "*" -- "0..1" TypeNotification : est de type [SET NULL]
+
+    %% Trajets
+    Profil "1" -- "*" Route : conduit [CASCADE]
+    Route "*" -- "0..1" Icon : préférences [SET NULL]
+    Route "1" -- "*" Historical : logs [CASCADE]
+    Route "1" -- "*" RouteLocation : itinéraire [CASCADE]
+    RouteLocation "*" -- "1" Location : point géographique [RESTRICT]
+
+    %% Réservations
+    Profil "1" -- "*" UserRoute : participe comme passager [CASCADE]
+    UserRoute "*" -- "1" Route : est rattaché à [CASCADE]
 
 
 ```
